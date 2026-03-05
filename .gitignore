@@ -1,0 +1,37 @@
+# Виртуальное окружение
+.venv/
+venv/
+
+# Файлы с секретами
+.env
+.env.*
+!.env.example
+
+# Конфиги YAML с реальными данными
+*.yaml
+*.yml
+!*.example.yaml
+!*.example.yml
+
+# Конфиги TOML с реальными данными
+*.toml
+!*.example.toml
+!pyproject.toml          # Исключение! Это не конфиг с секретами
+
+# Кэши Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# IDE (PyCharm)
+.idea/
+
+# MacOS
+.DS_Store
+
+# Базы данных и логи
+*.db
+*.sqlite3
+*.log
