@@ -32,6 +32,16 @@ class InvalidYearException(AppException):
         )
 
 
+class InvalidPagesException(AppException):
+    """Невалидное количество страниц."""
+
+    def __init__(self, pages: int):
+        super().__init__(
+            message=f"Pages count must be positive, got {pages}",
+            status_code=400,
+        )
+
+
 class OpenLibraryException(AppException):
     """Ошибка Open Library API."""
 
