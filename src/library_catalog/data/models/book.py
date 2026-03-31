@@ -14,6 +14,7 @@ class Book(Base):
     жанр, количество страниц, статус доступности и дополнительные данные.
     """
     __tablename__ = 'books'
+    __table_args__ = {'extend_existing': True}
 
     book_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
