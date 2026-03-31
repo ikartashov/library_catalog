@@ -2,7 +2,7 @@ from uuid import UUID
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
-from watchfiles import awatch
+
 
 from ..schemas.book import (
     BookCreate,
@@ -26,7 +26,7 @@ router = APIRouter(prefix='/books', tags=['Books'])
 async def create_book(
         book_data: BookCreate,
         service: BookServiceDep,
-):
+)-> ShowBook:
     """
     Создать новую книгу.
 
@@ -50,12 +50,8 @@ async def create_book(
 async def get_books(
         service: BookServiceDep,
         pagination: Annotated[PaginationParams, Depends()],
-        title: str | None = Query(None, description="Поиск по названию"),
-        author: str | None = Query(None, description="Поиск по автору"),
-        genre: str | None = Query(None, description="Фильтр по жанру"),
-        year: int | None = Query(None, description="Фильтр по году"),
-        available: bool | None = Query(None, description="Фильтр по доступности"),
-):
+        filters: BookFilters = Depends(),
+)-> PaginatedResponse[ShowBook]:
     """
         Получить список книг с фильтрацией.
 
@@ -71,11 +67,11 @@ async def get_books(
         - page_size: размер страницы (1-100, по умолчанию 20)
         """
     books, total = await service.search_books(
-        title=title,
-        author=author,
-        genre=genre,
-        year=year,
-        available=available,
+        title=filters.title,
+        author=filters.author,
+        genre=filters.genre,
+        year=filters.year,
+        available=filters.available,
         limit=pagination.limit,
         offset=pagination.offset,
     )
@@ -92,7 +88,7 @@ async def get_books(
 async def get_book(
         book_id: UUID,
         service: BookServiceDep,
-):
+)-> ShowBook:
     """
         Получить книгу по ID.
 
@@ -115,7 +111,7 @@ async def update_book(
         book_id: UUID,
         book_data: BookUpdate,
         service: BookServiceDep,
-):
+)-> ShowBook:
     """
         Обновить книгу.
 
@@ -141,7 +137,7 @@ async def update_book(
 async def delete_book(
         book_id: UUID,
         service: BookServiceDep,
-):
+) -> None:
     """
         Удалить книгу.
 
