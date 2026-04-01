@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "Library Catalog API"
     environment: Literal["development", "staging", "production"]
-    debug: bool
+    debug: bool = False
     database_url: PostgresDsn
     database_pool_size: int = 20
     api_v1_prefix: str = "/api/v1"

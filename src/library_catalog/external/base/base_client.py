@@ -57,10 +57,11 @@ class BaseApiClient(ABC):
             httpx.HTTPError: При HTTP ошибке
         """
         url = self._build_url(path)
+        last_exception: Exception | None = None
 
-        for attempt in range(self.retries):
+        for attempt in range(max(self.retries, 1)):  # ← минимум 1 попытка
             try:
-                self.logger.debug(f"{method} {url} params={params}")
+                self.logger.debug("%s %s params=%s", method, url, params)
 
                 response = await self._client.request(
                     method=method,
@@ -73,24 +74,26 @@ class BaseApiClient(ABC):
                 response.raise_for_status()
                 return response.json()
 
-            except httpx.TimeoutException:
-                if attempt == self.retries - 1:
-                    self.logger.error(f"Timeout after {self.retries} attempts")
-                    raise
-
-                wait_time = self.backoff * (2**attempt)
-                self.logger.warning(f"Timeout, retrying in {wait_time}s...")
-                await asyncio.sleep(wait_time)
+            except httpx.TimeoutException as e:
+                last_exception = e
+                if attempt < self.retries - 1:
+                    wait_time = self.backoff * (2**attempt)
+                    self.logger.warning("Timeout, retrying in %fs...", wait_time)
+                    await asyncio.sleep(wait_time)
+                else:
+                    self.logger.error("Timeout after %d attempts", self.retries)
 
             except httpx.HTTPStatusError as e:
+                last_exception = e
                 # 5xx ошибки - retry
                 if e.response.status_code >= 500 and attempt < self.retries - 1:
                     wait_time = self.backoff * (2**attempt)
-                    self.logger.warning(f"Server error, retrying in {wait_time}s...")
+                    self.logger.warning("Server error, retrying in %fs...", wait_time)
                     await asyncio.sleep(wait_time)
                 else:
-                    self.logger.error(f"HTTP error: {e}")
-                    raise
+                    self.logger.error("HTTP error: %s", e)
+
+        raise last_exception or RuntimeError("Request failed with no exception")
 
     async def _get(self, path: str, **kwargs) -> dict:
         """GET запрос."""

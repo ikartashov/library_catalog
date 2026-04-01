@@ -111,9 +111,7 @@ class BookService:
             self._validate_pages(book_data.pages)
 
         # Обновить
-        updated = await self.book_repo.update(
-            existing, **book_data.model_dump(exclude_unset=True)
-        )
+        updated = await self.book_repo.update(existing, **book_data.model_dump(exclude_unset=True))
         return BookMapper.to_show_book(updated)
 
     async def delete_book(self, book_id: UUID) -> None:

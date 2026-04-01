@@ -87,9 +87,7 @@ class BookRepository(BaseRepository[Book]):
         limit: int = 20,
         offset: int = 0,
     ) -> list[Book]:
-        conditions = self._build_filter_conditions(
-            title, author, genre, year, available
-        )
+        conditions = self._build_filter_conditions(title, author, genre, year, available)
         stmt = select(Book).where(*conditions).limit(limit).offset(offset)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
@@ -108,9 +106,7 @@ class BookRepository(BaseRepository[Book]):
         year: int | None = None,
         available: bool | None = None,
     ) -> int:
-        conditions = self._build_filter_conditions(
-            title, author, genre, year, available
-        )
+        conditions = self._build_filter_conditions(title, author, genre, year, available)
         stmt = select(func.count()).select_from(Book).where(*conditions)
         result = await self.session.execute(stmt)
         return result.scalar() or 0

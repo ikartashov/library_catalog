@@ -2,6 +2,7 @@ import httpx
 
 from ..base.base_client import BaseApiClient
 from ...domain.exceptions import OpenLibraryException, OpenLibraryTimeoutException
+from .schemas import OpenLibrarySearchResponse, OpenLibrarySearchDoc
 
 
 class OpenLibraryClient(BaseApiClient):
@@ -17,47 +18,36 @@ class OpenLibraryClient(BaseApiClient):
     def client_name(self) -> str:
         return "openlibrary"
 
-    async def search_by_isbn(self, isbn: str) -> dict:
-        """
-        Поиск книги по ISBN.
-
-        Args:
-            isbn: ISBN-10 или ISBN-13
-
-        Returns:
-            dict: Данные книги (cover_url, subjects, etc.)
-
-        Raises:
-            OpenLibraryException: При ошибке API
-        """
+    async def search_by_isbn(self, isbn: str) -> dict | None:
+        """Поиск по ISBN с валидацией схемы."""
         try:
             data = await self._get("/search.json", params={"isbn": isbn, "limit": 1})
-            docs = data.get("docs", [])
-            if not docs:
-                return {}
-            return self._extract_book_data(docs[0])
-        except httpx.TimeoutException:
-            raise OpenLibraryTimeoutException(self.timeout)
-        except httpx.HTTPError as e:
-            raise OpenLibraryException(str(e)) from e
 
-    async def search_by_title_author(self, title: str, author: str) -> dict:
-        """Поиск по названию и автору."""
+            response_data = OpenLibrarySearchResponse.model_validate(data)
+
+            if not response_data.docs:
+                return None
+
+            return self._extract_book_data(response_data.docs[0])
+        except OpenLibraryException:
+            return None
+
+    async def search_by_title_author(self, title: str, author: str) -> dict | None:
+        """Поиск по title+author с валидацией схемы."""
         try:
             data = await self._get(
                 "/search.json", params={"title": title, "author": author, "limit": 1}
             )
 
-            docs = data.get("docs", [])
-            if not docs:
-                return {}
+            # ✅ ВАЛИДАЦИЯ через Pydantic!
+            response_data = OpenLibrarySearchResponse.model_validate(data)
 
-            return self._extract_book_data(docs[0])
+            if not response_data.docs:
+                return None
 
-        except httpx.TimeoutException:
-            raise OpenLibraryTimeoutException(self.timeout)
-        except httpx.HTTPError as e:
-            raise OpenLibraryException(str(e)) from e
+            return self._extract_book_data(response_data.docs[0])
+        except OpenLibraryException:
+            return None
 
     async def enrich(
         self,
@@ -81,7 +71,7 @@ class OpenLibraryClient(BaseApiClient):
         # Попытка 2: По title + author
         return await self.search_by_title_author(title, author)
 
-    def _extract_book_data(self, doc: dict) -> dict:
+    def _extract_book_data(self, doc: OpenLibrarySearchDoc) -> dict:
         """
         Извлечь нужные поля из ответа Open Library.
 
@@ -93,25 +83,20 @@ class OpenLibraryClient(BaseApiClient):
         """
         result = {}
 
-        # Cover URL
-        if cover_id := doc.get("cover_i"):
-            result["cover_url"] = self._get_cover_url(cover_id)
+        if doc.cover_i:
+            result["cover_url"] = self._get_cover_url(doc.cover_i)
 
-        # Subjects (темы)
-        if subjects := doc.get("subject"):
-            result["subjects"] = subjects[:10]  # Первые 10
+        if doc.subject:
+            result["subjects"] = doc.subject[:10]
 
-        # Publisher
-        if publisher := doc.get("publisher"):
-            result["publisher"] = publisher[0] if publisher else None
+        if doc.publisher:
+            result["publisher"] = doc.publisher[0]
 
-        # Language
-        if language := doc.get("language"):
-            result["language"] = language[0] if language else None
+        if doc.language:
+            result["language"] = doc.language[0]
 
-        # Ratings
-        if ratings := doc.get("ratings_average"):
-            result["rating"] = ratings
+        if doc.ratings_average:
+            result["ratings"] = doc.ratings_average
 
         return result
 
