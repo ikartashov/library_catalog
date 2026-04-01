@@ -13,9 +13,7 @@ class OpenLibrarySearchDoc(BaseModel):
     ratings_average: float | None = Field(None, alias="ratings_average")
 
     # Настройки модели через ConfigDict
-    model_config = ConfigDict(
-        populate_by_name=True
-    )
+    model_config = ConfigDict(populate_by_name=True)
 
 
 class OpenLibrarySearchResponse(BaseModel):
@@ -23,6 +21,4 @@ class OpenLibrarySearchResponse(BaseModel):
 
     numFound: int
     docs: list[OpenLibrarySearchDoc]
-    model_config = ConfigDict(
-        populate_by_name=True
-    )
+    model_config = ConfigDict(populate_by_name=True)

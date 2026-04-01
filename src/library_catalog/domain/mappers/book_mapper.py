@@ -21,7 +21,6 @@ class BookMapper:
         """
         return ShowBook.model_validate(book)
 
-
     @staticmethod
     def to_show_books(books: list["Book"]) -> list[ShowBook]:
         """Преобразовать список книг."""

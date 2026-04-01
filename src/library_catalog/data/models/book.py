@@ -13,7 +13,8 @@ class Book(Base):
     Содержит основную информацию о книге: название, автора, год выпуска,
     жанр, количество страниц, статус доступности и дополнительные данные.
     """
-    __tablename__ = 'books'
+
+    __tablename__ = "books"
 
     book_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -50,15 +51,8 @@ class Book(Base):
         nullable=False,
         index=True,
     )
-    isbn: Mapped[str | None] = mapped_column(
-        String(20),
-        nullable=True,
-        unique=True
-    )
-    description: Mapped[str | None] = mapped_column(
-        Text,
-        nullable=True
-    )
+    isbn: Mapped[str | None] = mapped_column(String(20), nullable=True, unique=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     extra: Mapped[dict | None] = mapped_column(
         JSON,
         nullable=True,
@@ -74,4 +68,4 @@ class Book(Base):
     )
 
     def __repr__(self) -> str:
-        return f'<Book(id={self.book_id}, title={self.title})>'
+        return f"<Book(id={self.book_id}, title={self.title})>"

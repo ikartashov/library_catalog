@@ -23,9 +23,9 @@ class BookService:
     """
 
     def __init__(
-            self,
-            book_repository: BookRepository,
-            openlibrary_client: OpenLibraryClient,
+        self,
+        book_repository: BookRepository,
+        openlibrary_client: OpenLibraryClient,
     ):
         self.book_repo = book_repository
         self.ol_client = openlibrary_client
@@ -90,9 +90,9 @@ class BookService:
         return BookMapper.to_show_book(book)
 
     async def update_book(
-            self,
-            book_id: UUID,
-            book_data: BookUpdate,
+        self,
+        book_id: UUID,
+        book_data: BookUpdate,
     ) -> ShowBook:
         """
         Обновить книгу.
@@ -111,8 +111,9 @@ class BookService:
             self._validate_pages(book_data.pages)
 
         # Обновить
-        updated = await self.book_repo.update(existing,
-                                              **book_data.model_dump(exclude_unset=True))
+        updated = await self.book_repo.update(
+            existing, **book_data.model_dump(exclude_unset=True)
+        )
         return BookMapper.to_show_book(updated)
 
     async def delete_book(self, book_id: UUID) -> None:
@@ -127,14 +128,14 @@ class BookService:
             raise BookNotFoundException(book_id)
 
     async def search_books(
-            self,
-            title: str | None = None,
-            author: str | None = None,
-            genre: str | None = None,
-            year: int | None = None,
-            available: bool | None = None,
-            limit: int = 20,
-            offset: int = 0,
+        self,
+        title: str | None = None,
+        author: str | None = None,
+        genre: str | None = None,
+        year: int | None = None,
+        available: bool | None = None,
+        limit: int = 20,
+        offset: int = 0,
     ) -> tuple[list[ShowBook], int]:
         """
         Поиск книг с фильтрацией и пагинацией.
@@ -175,12 +176,7 @@ class BookService:
         if year < 1000 or year > current_year:
             raise InvalidYearException(year)
 
-
-
-    async def _enrich_book_data(
-            self,
-            book_data: BookCreate
-    ) -> dict | None:
+    async def _enrich_book_data(self, book_data: BookCreate) -> dict | None:
         """
         Обогатить данные книги из Open Library.
 
@@ -196,6 +192,6 @@ class BookService:
         except OpenLibraryException:
             logger.warning(
                 "Failed to enrich book data from Open Library",
-                extra={"title": book_data.title, "author": book_data.author}
+                extra={"title": book_data.title, "author": book_data.author},
             )
             return None

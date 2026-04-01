@@ -8,7 +8,7 @@ class BookNotFoundException(NotFoundException):
     """Книга не найдена."""
 
     def __init__(self, book_id: UUID):
-        super().__init__(resource='Book', identifier=book_id)
+        super().__init__(resource="Book", identifier=book_id)
 
 
 class BookAlreadyExistsException(AppException):
@@ -30,7 +30,6 @@ class InvalidYearException(AppException):
             message=f"Year {year} is invalid (must be 1000-{current_year})",
             status_code=400,
         )
-
 
 
 class OpenLibraryException(AppException):

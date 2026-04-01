@@ -5,7 +5,7 @@ from sqlalchemy import select, func
 
 from library_catalog.data.models.book import Book
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 
 class BaseRepository(Generic[T]):
@@ -42,9 +42,9 @@ class BaseRepository(Generic[T]):
         return True
 
     async def get_all(
-            self,
-            limit: int = 100,
-            offset: int = 0,
+        self,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[T]:
         stmt = select(self.model).limit(limit).offset(offset)
         result = await self.session.execute(stmt)
@@ -57,12 +57,12 @@ class BookRepository(BaseRepository[Book]):
         super().__init__(session, Book)
 
     def _build_filter_conditions(
-            self,
-            title: str | None,
-            author: str | None,
-            genre: str | None,
-            year: int | None,
-            available: bool | None,
+        self,
+        title: str | None,
+        author: str | None,
+        genre: str | None,
+        year: int | None,
+        available: bool | None,
     ) -> list:
         conditions = []
         if title:
@@ -78,16 +78,18 @@ class BookRepository(BaseRepository[Book]):
         return conditions
 
     async def find_by_filters(
-            self,
-            title: str | None = None,
-            author: str | None = None,
-            genre: str | None = None,
-            year: int | None = None,
-            available: bool | None = None,
-            limit: int = 20,
-            offset: int = 0,
+        self,
+        title: str | None = None,
+        author: str | None = None,
+        genre: str | None = None,
+        year: int | None = None,
+        available: bool | None = None,
+        limit: int = 20,
+        offset: int = 0,
     ) -> list[Book]:
-        conditions = self._build_filter_conditions(title, author, genre, year, available)
+        conditions = self._build_filter_conditions(
+            title, author, genre, year, available
+        )
         stmt = select(Book).where(*conditions).limit(limit).offset(offset)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
@@ -99,14 +101,16 @@ class BookRepository(BaseRepository[Book]):
         return book
 
     async def count_by_filters(
-            self,
-            title: str | None = None,
-            author: str | None = None,
-            genre: str | None = None,
-            year: int | None = None,
-            available: bool | None = None,
+        self,
+        title: str | None = None,
+        author: str | None = None,
+        genre: str | None = None,
+        year: int | None = None,
+        available: bool | None = None,
     ) -> int:
-        conditions = self._build_filter_conditions(title, author, genre, year, available)
+        conditions = self._build_filter_conditions(
+            title, author, genre, year, available
+        )
         stmt = select(func.count()).select_from(Book).where(*conditions)
         result = await self.session.execute(stmt)
         return result.scalar() or 0

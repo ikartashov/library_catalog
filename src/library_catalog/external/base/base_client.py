@@ -17,11 +17,11 @@ class BaseApiClient(ABC):
     """
 
     def __init__(
-            self,
-            base_url: str,
-            timeout: float = 10.0,
-            retries: int = 3,
-            backoff: float = 0.5,
+        self,
+        base_url: str,
+        timeout: float = 10.0,
+        retries: int = 3,
+        backoff: float = 0.5,
     ):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
@@ -42,12 +42,12 @@ class BaseApiClient(ABC):
         return self.base_url + path
 
     async def _request(
-            self,
-            method: str,
-            path: str,
-            params: dict | None = None,
-            json: dict | None = None,
-            headers: dict | None = None,
+        self,
+        method: str,
+        path: str,
+        params: dict | None = None,
+        json: dict | None = None,
+        headers: dict | None = None,
     ) -> dict:
         """
         Выполнить HTTP запрос с retry логикой.
@@ -78,14 +78,14 @@ class BaseApiClient(ABC):
                     self.logger.error(f"Timeout after {self.retries} attempts")
                     raise
 
-                wait_time = self.backoff * (2 ** attempt)
+                wait_time = self.backoff * (2**attempt)
                 self.logger.warning(f"Timeout, retrying in {wait_time}s...")
                 await asyncio.sleep(wait_time)
 
             except httpx.HTTPStatusError as e:
                 # 5xx ошибки - retry
                 if e.response.status_code >= 500 and attempt < self.retries - 1:
-                    wait_time = self.backoff * (2 ** attempt)
+                    wait_time = self.backoff * (2**attempt)
                     self.logger.warning(f"Server error, retrying in {wait_time}s...")
                     await asyncio.sleep(wait_time)
                 else:
