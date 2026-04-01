@@ -14,13 +14,11 @@ class Book(Base):
     жанр, количество страниц, статус доступности и дополнительные данные.
     """
     __tablename__ = 'books'
-    __table_args__ = {'extend_existing': True}
 
     book_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
-        index=True,
     )
     title: Mapped[str] = mapped_column(
         String(500),

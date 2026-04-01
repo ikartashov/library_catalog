@@ -2,9 +2,17 @@ from uuid import UUID
 from ...api.v1.schemas.book import BookCreate, BookUpdate, ShowBook
 from ...data.repositories.book_repository import BookRepository
 from ...external.openlibrary.client import OpenLibraryClient
-from ..exceptions import *
+from ..exceptions import (
+    BookNotFoundException,
+    BookAlreadyExistsException,
+    InvalidYearException,
+    OpenLibraryException,
+)
 from ..mappers.book_mapper import BookMapper
 from datetime import datetime
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class BookService:
@@ -103,7 +111,7 @@ class BookService:
             self._validate_pages(book_data.pages)
 
         # Обновить
-        updated = await self.book_repo.update(book_id,
+        updated = await self.book_repo.update(existing,
                                               **book_data.model_dump(exclude_unset=True))
         return BookMapper.to_show_book(updated)
 
@@ -167,10 +175,7 @@ class BookService:
         if year < 1000 or year > current_year:
             raise InvalidYearException(year)
 
-    def _validate_pages(self, pages: int) -> None:
-        """Проверить что количество страниц валидно."""
-        if pages <= 0:
-            raise InvalidPagesException(pages)
+
 
     async def _enrich_book_data(
             self,
@@ -189,9 +194,6 @@ class BookService:
             )
             return extra if extra else None
         except OpenLibraryException:
-            # Логируем но не прерываем создание книги
-            import logging
-            logger = logging.getLogger(__name__)
             logger.warning(
                 "Failed to enrich book data from Open Library",
                 extra={"title": book_data.title, "author": book_data.author}

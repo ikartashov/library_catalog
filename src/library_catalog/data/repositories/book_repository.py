@@ -16,7 +16,7 @@ class BaseRepository(Generic[T]):
     async def create(self, **kwargs) -> T:
         result = self.model(**kwargs)
         self.session.add(result)
-        await self.session.commit()
+        await self.session.flush()
         await self.session.refresh(result)
         return result
 
@@ -24,23 +24,21 @@ class BaseRepository(Generic[T]):
         result = await self.session.get(self.model, id)
         return result
 
-    async def update(self, id: UUID, **kwargs) -> T | None:
-        result = await self.session.get(self.model, id)
-        if not result:
-            return None
+    async def update(self, obj: T, **kwargs) -> T | None:
+        """Принимает уже загруженный объект вместо повторного SELECT."""
         for key, value in kwargs.items():
-            if hasattr(result, key):
-                setattr(result, key, value)
-        await self.session.commit()
-        await self.session.refresh(result)
-        return result
+            if hasattr(obj, key):
+                setattr(obj, key, value)
+        await self.session.flush()
+        await self.session.refresh(obj)
+        return obj
 
     async def delete(self, id: UUID) -> bool:
         result = await self.session.get(self.model, id)
         if not result:
             return False
         await self.session.delete(result)
-        await self.session.commit()
+        await self.session.flush()
         return True
 
     async def get_all(
@@ -58,6 +56,27 @@ class BookRepository(BaseRepository[Book]):
     def __init__(self, session: AsyncSession):
         super().__init__(session, Book)
 
+    def _build_filter_conditions(
+            self,
+            title: str | None,
+            author: str | None,
+            genre: str | None,
+            year: int | None,
+            available: bool | None,
+    ) -> list:
+        conditions = []
+        if title:
+            conditions.append(Book.title.ilike(f"%{title}%"))
+        if author:
+            conditions.append(Book.author.ilike(f"%{author}%"))
+        if genre:
+            conditions.append(Book.genre == genre)
+        if year:
+            conditions.append(Book.year == year)
+        if available is not None:
+            conditions.append(Book.available == available)
+        return conditions
+
     async def find_by_filters(
             self,
             title: str | None = None,
@@ -68,20 +87,8 @@ class BookRepository(BaseRepository[Book]):
             limit: int = 20,
             offset: int = 0,
     ) -> list[Book]:
-        stmt = select(Book)
-        if title:
-            stmt = stmt.where(Book.title.ilike(f"%{title}%"))
-        if author:
-            stmt = stmt.where(Book.author.ilike(f"%{author}%"))
-        if genre:
-            stmt = stmt.where(Book.genre == genre)
-        if year:
-            stmt = stmt.where(Book.year == year)
-        if available is not None:
-            stmt = stmt.where(Book.available == available)
-
-        stmt = stmt.limit(limit).offset(offset)
-
+        conditions = self._build_filter_conditions(title, author, genre, year, available)
+        stmt = select(Book).where(*conditions).limit(limit).offset(offset)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
@@ -99,17 +106,7 @@ class BookRepository(BaseRepository[Book]):
             year: int | None = None,
             available: bool | None = None,
     ) -> int:
-        stmt = select(func.count()).select_from(Book)
-        if title:
-            stmt = stmt.where(Book.title.ilike(f"%{title}%"))
-        if author:
-            stmt = stmt.where(Book.author.ilike(f"%{author}%"))
-        if genre:
-            stmt = stmt.where(Book.genre == genre)
-        if year:
-            stmt = stmt.where(Book.year == year)
-        if available is not None:
-            stmt = stmt.where(Book.available == available)
+        conditions = self._build_filter_conditions(title, author, genre, year, available)
+        stmt = select(func.count()).select_from(Book).where(*conditions)
         result = await self.session.execute(stmt)
         return result.scalar() or 0
-

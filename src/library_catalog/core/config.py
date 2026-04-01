@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     docs_url: str = "/docs"
     redoc_url: str = "/redoc"
-    cors_origins: list[str] = ["*"]
+    cors_origins: list[str] = []
     openlibrary_base_url: str = "https://openlibrary.org"
     openlibrary_timeout: float = 10.0
 

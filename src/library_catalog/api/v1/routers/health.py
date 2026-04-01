@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Response, status
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..schemas.common import HealthCheckResponse
+from ..schemas.health import HealthCheckResponse
 from ...dependencies import DbSessionDep
 
 router = APIRouter(prefix='/health', tags=['Health'])
+
 
 @router.get(
     '/',
@@ -13,7 +14,7 @@ router = APIRouter(prefix='/health', tags=['Health'])
     summary="Health Check",
     description="Проверить состояние сервиса и подключение к БД",
 )
-async def health_check(db:DbSessionDep)-> HealthCheckResponse:
+async def health_check(db: DbSessionDep, response: Response) -> HealthCheckResponse:
     """
         Проверить здоровье сервиса.
 
@@ -25,10 +26,10 @@ async def health_check(db:DbSessionDep)-> HealthCheckResponse:
     try:
         await db.execute(text("SELECT 1"))
         db_status = "connected"
+        overall_status = "healthy"
     except Exception:
         db_status = "disconnected"
+        overall_status = "unhealthy"
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
 
-    return HealthCheckResponse(
-        status="healthy",
-        database=db_status,
-    )
+    return HealthCheckResponse(status=overall_status, database=db_status)
