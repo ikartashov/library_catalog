@@ -7,6 +7,7 @@ from ..exceptions import (
     BookAlreadyExistsException,
     InvalidYearException,
     OpenLibraryException,
+    InvalidPagesException,
 )
 from ..mappers.book_mapper import BookMapper
 from datetime import datetime
@@ -23,9 +24,9 @@ class BookService:
     """
 
     def __init__(
-        self,
-        book_repository: BookRepository,
-        openlibrary_client: OpenLibraryClient,
+            self,
+            book_repository: BookRepository,
+            openlibrary_client: OpenLibraryClient,
     ):
         self.book_repo = book_repository
         self.ol_client = openlibrary_client
@@ -90,9 +91,9 @@ class BookService:
         return BookMapper.to_show_book(book)
 
     async def update_book(
-        self,
-        book_id: UUID,
-        book_data: BookUpdate,
+            self,
+            book_id: UUID,
+            book_data: BookUpdate,
     ) -> ShowBook:
         """
         Обновить книгу.
@@ -126,14 +127,14 @@ class BookService:
             raise BookNotFoundException(book_id)
 
     async def search_books(
-        self,
-        title: str | None = None,
-        author: str | None = None,
-        genre: str | None = None,
-        year: int | None = None,
-        available: bool | None = None,
-        limit: int = 20,
-        offset: int = 0,
+            self,
+            title: str | None = None,
+            author: str | None = None,
+            genre: str | None = None,
+            year: int | None = None,
+            available: bool | None = None,
+            limit: int = 20,
+            offset: int = 0,
     ) -> tuple[list[ShowBook], int]:
         """
         Поиск книг с фильтрацией и пагинацией.
@@ -141,7 +142,7 @@ class BookService:
         Returns:
             tuple: (список книг, общее количество)
         """
-        books = await self.book_repo.find_by_filters(
+        books, total = await self.book_repo.find_with_count(
             title=title,
             author=author,
             genre=genre,
@@ -149,14 +150,6 @@ class BookService:
             available=available,
             limit=limit,
             offset=offset,
-        )
-        # Подсчитать общее количество
-        total = await self.book_repo.count_by_filters(
-            title=title,
-            author=author,
-            genre=genre,
-            year=year,
-            available=available,
         )
         return BookMapper.to_show_books(books), total
 
@@ -173,6 +166,11 @@ class BookService:
         current_year = datetime.now().year
         if year < 1000 or year > current_year:
             raise InvalidYearException(year)
+
+    def _validate_pages(self, pages: int) -> None:
+        """Проверить что количество страниц валидно."""
+        if pages <= 0:
+            raise InvalidPagesException(pages)
 
     async def _enrich_book_data(self, book_data: BookCreate) -> dict | None:
         """
