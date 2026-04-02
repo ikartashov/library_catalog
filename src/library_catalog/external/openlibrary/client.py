@@ -1,7 +1,5 @@
-import httpx
-
 from ..base.base_client import BaseApiClient
-from ...domain.exceptions import OpenLibraryException, OpenLibraryTimeoutException
+from ...domain.exceptions import OpenLibraryException
 from .schemas import OpenLibrarySearchResponse, OpenLibrarySearchDoc
 
 

@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Response, status
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..schemas.health import HealthCheckResponse
 from ...dependencies import DbSessionDep

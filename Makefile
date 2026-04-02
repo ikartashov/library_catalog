@@ -16,7 +16,7 @@ install:
 	poetry install
 
 dev:
-	python -m uvicorn main:app --reload
+	poetry run python -m uvicorn main:app --reload
 
 db-up:
 	docker-compose up -d
@@ -25,18 +25,18 @@ db-down:
 	docker-compose down
 
 migrate:
-	alembic upgrade head
+	poetry run alembic upgrade head
 
 test:
-	pytest -v
+	poetry run pytest -v
 
 lint:
-	ruff check src/
+	poetry run ruff check src/
 
 format:
-	black src/
-	ruff check src/ --fix
+	poetry run black src/
+	poetry run ruff check src/ --fix
 
 typecheck:
-	mypy src/
-	pyright src/
+	cd src && poetry run mypy --explicit-package-bases .
+	poetry run pyright src/

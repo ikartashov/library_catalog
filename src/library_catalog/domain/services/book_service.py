@@ -6,7 +6,6 @@ from ..exceptions import (
     BookNotFoundException,
     BookAlreadyExistsException,
     InvalidYearException,
-    OpenLibraryException,
     InvalidPagesException,
 )
 from ..mappers.book_mapper import BookMapper
@@ -24,9 +23,9 @@ class BookService:
     """
 
     def __init__(
-            self,
-            book_repository: BookRepository,
-            openlibrary_client: OpenLibraryClient,
+        self,
+        book_repository: BookRepository,
+        openlibrary_client: OpenLibraryClient,
     ):
         self.book_repo = book_repository
         self.ol_client = openlibrary_client
@@ -74,6 +73,7 @@ class BookService:
             description=book_data.description,
             extra=extra,
         )
+        await self.book_repo.session.commit()
 
         # 5. Маппинг в DTO
         return BookMapper.to_show_book(book)
@@ -91,9 +91,9 @@ class BookService:
         return BookMapper.to_show_book(book)
 
     async def update_book(
-            self,
-            book_id: UUID,
-            book_data: BookUpdate,
+        self,
+        book_id: UUID,
+        book_data: BookUpdate,
     ) -> ShowBook:
         """
         Обновить книгу.
@@ -127,14 +127,14 @@ class BookService:
             raise BookNotFoundException(book_id)
 
     async def search_books(
-            self,
-            title: str | None = None,
-            author: str | None = None,
-            genre: str | None = None,
-            year: int | None = None,
-            available: bool | None = None,
-            limit: int = 20,
-            offset: int = 0,
+        self,
+        title: str | None = None,
+        author: str | None = None,
+        genre: str | None = None,
+        year: int | None = None,
+        available: bool | None = None,
+        limit: int = 20,
+        offset: int = 0,
     ) -> tuple[list[ShowBook], int]:
         """
         Поиск книг с фильтрацией и пагинацией.
@@ -172,7 +172,7 @@ class BookService:
         if pages <= 0:
             raise InvalidPagesException(pages)
 
-    async def _enrich_book_data(self, book_data: BookCreate) -> dict | None:
+    async def _enrich_book_data(self, book_data: BookCreate) -> dict:
         """
         Обогатить данные книги из Open Library.
 
@@ -184,10 +184,11 @@ class BookService:
                 author=book_data.author,
                 isbn=book_data.isbn,
             )
-            return extra if extra else None
-        except OpenLibraryException:
+            return extra if extra else {}
+        except Exception as e:
             logger.warning(
                 "Failed to enrich book data from Open Library",
+                str(e),
                 extra={"title": book_data.title, "author": book_data.author},
             )
-            return None
+            return {}

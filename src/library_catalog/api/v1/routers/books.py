@@ -1,7 +1,7 @@
 from uuid import UUID
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, status
 
 from ..schemas.book import (
     BookCreate,

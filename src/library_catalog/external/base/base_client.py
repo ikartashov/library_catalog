@@ -74,7 +74,7 @@ class BaseApiClient(ABC):
                 response.raise_for_status()
                 return response.json()
 
-            except httpx.TimeoutException as e:
+            except (httpx.TimeoutException, httpx.ReadTimeout) as e:
                 last_exception = e
                 if attempt < self.retries - 1:
                     wait_time = self.backoff * (2**attempt)
