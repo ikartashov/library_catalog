@@ -113,6 +113,8 @@ class BookService:
 
         # Обновить
         updated = await self.book_repo.update(existing, **book_data.model_dump(exclude_unset=True))
+        if updated is None:
+            raise BookNotFoundException(book_id)
         return BookMapper.to_show_book(updated)
 
     async def delete_book(self, book_id: UUID) -> None:

@@ -1,7 +1,7 @@
 from typing import Generic, TypeVar, Type
 from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, ColumnElement
 
 from library_catalog.data.models.book import Book
 
@@ -63,8 +63,8 @@ class BookRepository(BaseRepository[Book]):
         genre: str | None,
         year: int | None,
         available: bool | None,
-    ) -> list:
-        conditions = []
+    ) -> list[ColumnElement[bool]]:
+        conditions: list[ColumnElement[bool]] = []
         if title:
             conditions.append(Book.title.ilike(f"%{title}%"))
         if author:

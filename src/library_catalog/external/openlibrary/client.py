@@ -1,3 +1,5 @@
+from typing import Any
+
 from ..base.base_client import BaseApiClient
 from ...domain.exceptions import OpenLibraryException
 from .schemas import OpenLibrarySearchResponse, OpenLibrarySearchDoc
@@ -52,14 +54,14 @@ class OpenLibraryClient(BaseApiClient):
         title: str,
         author: str,
         isbn: str | None = None,
-    ) -> dict:
+    ) -> dict[Any, Any]:
         """
         Обогатить данные книги.
 
         Сначала пытается найти по ISBN, затем по title+author.
 
         Returns:
-            dict: Обогащенные данные или пустой словарь
+            dict[Any, Any]: Обогащенные данные или пустой словарь
         """
         # Попытка 1: По ISBN
         if isbn:
@@ -67,9 +69,10 @@ class OpenLibraryClient(BaseApiClient):
             if book:
                 return book
         # Попытка 2: По title + author
-        return await self.search_by_title_author(title, author)
+        result = await self.search_by_title_author(title, author)
+        return result if result is not None else {}
 
-    def _extract_book_data(self, doc: OpenLibrarySearchDoc) -> dict:
+def _extract_book_data(self, doc: OpenLibrarySearchDoc) -> dict[str, Any]:
         """
         Извлечь нужные поля из ответа Open Library.
 
@@ -79,7 +82,7 @@ class OpenLibraryClient(BaseApiClient):
         Returns:
             dict: Обработанные данные
         """
-        result = {}
+        result :dict[str, Any] = {}
 
         if doc.cover_i:
             result["cover_url"] = self._get_cover_url(doc.cover_i)

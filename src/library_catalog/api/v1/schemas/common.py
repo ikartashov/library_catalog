@@ -36,7 +36,7 @@ class PaginatedResponse(BaseModel, Generic[T]):
         items: list[T],
         total: int,
         pagination: PaginationParams,
-    ):
+    ) -> PaginatedResponse[T]:
         """Создать пагинированный ответ."""
         pages = (total + pagination.page_size - 1) // pagination.page_size
 
