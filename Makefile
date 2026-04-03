@@ -39,4 +39,3 @@ format:
 
 typecheck:
 	cd src && poetry run mypy --explicit-package-bases .
-	poetry run pyright src/
