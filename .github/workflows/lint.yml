@@ -1,10 +1,13 @@
 name: Lint & Type Check
 
-on: [push, pull_request]
+on: [ push, pull_request ]
 
 jobs:
   lint:
     runs-on: ubuntu-latest
+
+    env:
+      PYTHONPATH: src
 
     steps:
       - uses: actions/checkout@v3
@@ -26,4 +29,4 @@ jobs:
         run: poetry run black --check src/
 
       - name: Run mypy
-        run: poetry run mypy -p library_catalog
+        run: poetry run mypy src

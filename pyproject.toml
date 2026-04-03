@@ -36,6 +36,7 @@ warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = false
 ignore_missing_imports = true
+mypy_path = "src"
 
 [tool.pyright]
 pythonVersion = "3.11"

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import uuid
-from src.library_catalog.core.database import Base
+from library_catalog.core.database import Base
 from sqlalchemy import String, Boolean, Text, JSON, DateTime, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID

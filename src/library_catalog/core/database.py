@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import DeclarativeBase
 
-from src.library_catalog.core.config import settings
+from library_catalog.core.config import settings
 from typing import AsyncGenerator
 
 
