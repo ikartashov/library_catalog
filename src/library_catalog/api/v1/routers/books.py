@@ -1,8 +1,7 @@
 from uuid import UUID
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
-
+from fastapi import APIRouter, Depends, status
 
 from ..schemas.book import (
     BookCreate,
@@ -13,20 +12,20 @@ from ..schemas.book import (
 from ..schemas.common import PaginatedResponse, PaginationParams
 from ...dependencies import BookServiceDep
 
-router = APIRouter(prefix='/books', tags=['Books'])
+router = APIRouter(prefix="/books", tags=["Books"])
 
 
 @router.post(
-    '/',
+    "/",
     response_model=ShowBook,
     status_code=status.HTTP_201_CREATED,
-    summary='Создать книгу',
-    description='Создать новую книгу в каталоге с автоматическим обогащением из Open Library',
+    summary="Создать книгу",
+    description="Создать новую книгу в каталоге с автоматическим обогащением из Open Library",
 )
 async def create_book(
-        book_data: BookCreate,
-        service: BookServiceDep,
-)-> ShowBook:
+    book_data: BookCreate,
+    service: BookServiceDep,
+) -> ShowBook:
     """
     Создать новую книгу.
 
@@ -42,30 +41,30 @@ async def create_book(
 
 
 @router.get(
-    '/',
+    "/",
     response_model=PaginatedResponse[ShowBook],
     summary="Получить список книг",
     description="Получить список книг с фильтрацией и пагинацией",
 )
 async def get_books(
-        service: BookServiceDep,
-        pagination: Annotated[PaginationParams, Depends()],
-        filters: BookFilters = Depends(),
-)-> PaginatedResponse[ShowBook]:
+    service: BookServiceDep,
+    pagination: Annotated[PaginationParams, Depends()],
+    filters: BookFilters = Depends(),
+) -> PaginatedResponse[ShowBook]:
     """
-        Получить список книг с фильтрацией.
+    Получить список книг с фильтрацией.
 
-        Поддерживаемые фильтры:
-        - title: частичное совпадение (регистронезависимо)
-        - author: частичное совпадение (регистронезависимо)
-        - genre: точное совпадение
-        - year: точное совпадение
-        - available: True/False
+    Поддерживаемые фильтры:
+    - title: частичное совпадение (регистронезависимо)
+    - author: частичное совпадение (регистронезависимо)
+    - genre: точное совпадение
+    - year: точное совпадение
+    - available: True/False
 
-        Пагинация:
-        - page: номер страницы (начиная с 1)
-        - page_size: размер страницы (1-100, по умолчанию 20)
-        """
+    Пагинация:
+    - page: номер страницы (начиная с 1)
+    - page_size: размер страницы (1-100, по умолчанию 20)
+    """
     books, total = await service.search_books(
         title=filters.title,
         author=filters.author,
@@ -80,68 +79,68 @@ async def get_books(
 
 
 @router.get(
-    '/{book_id}',
+    "/{book_id}",
     response_model=ShowBook,
     summary="Получить книгу",
     description="Получить информацию о конкретной книге по ID",
 )
 async def get_book(
-        book_id: UUID,
-        service: BookServiceDep,
-)-> ShowBook:
+    book_id: UUID,
+    service: BookServiceDep,
+) -> ShowBook:
     """
-        Получить книгу по ID.
+    Получить книгу по ID.
 
-        Returns:
-            ShowBook: Полная информация о книге
+    Returns:
+        ShowBook: Полная информация о книге
 
-        Raises:
-            404: Книга не найдена
-        """
+    Raises:
+        404: Книга не найдена
+    """
     return await service.get_book(book_id)
 
 
 @router.patch(
-    '/{book_id}',
+    "/{book_id}",
     response_model=ShowBook,
     summary="Обновить книгу",
     description="Частичное обновление книги (передаются только изменяемые поля)",
 )
 async def update_book(
-        book_id: UUID,
-        book_data: BookUpdate,
-        service: BookServiceDep,
-)-> ShowBook:
+    book_id: UUID,
+    book_data: BookUpdate,
+    service: BookServiceDep,
+) -> ShowBook:
     """
-        Обновить книгу.
+    Обновить книгу.
 
-        Передаются только те поля, которые нужно изменить.
-        Остальные поля остаются без изменений.
+    Передаются только те поля, которые нужно изменить.
+    Остальные поля остаются без изменений.
 
-        Returns:
-            ShowBook: Обновленная книга
+    Returns:
+        ShowBook: Обновленная книга
 
-        Raises:
-            404: Книга не найдена
-            400: Невалидные данные
-        """
+    Raises:
+        404: Книга не найдена
+        400: Невалидные данные
+    """
     return await service.update_book(book_id, book_data)
 
 
 @router.delete(
-    '/{book_id}',
+    "/{book_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Удалить книгу",
     description="Удалить книгу из каталога",
 )
 async def delete_book(
-        book_id: UUID,
-        service: BookServiceDep,
+    book_id: UUID,
+    service: BookServiceDep,
 ) -> None:
     """
-        Удалить книгу.
+    Удалить книгу.
 
-        Raises:
-            404: Книга не найдена
-        """
+    Raises:
+        404: Книга не найдена
+    """
     return await service.delete_book(book_id)

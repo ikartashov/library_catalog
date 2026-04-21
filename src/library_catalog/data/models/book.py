@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import uuid
-from src.library_catalog.core.database import Base
+from library_catalog.core.database import Base
 from sqlalchemy import String, Boolean, Text, JSON, DateTime, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import UUID
@@ -13,14 +13,13 @@ class Book(Base):
     Содержит основную информацию о книге: название, автора, год выпуска,
     жанр, количество страниц, статус доступности и дополнительные данные.
     """
-    __tablename__ = 'books'
-    __table_args__ = {'extend_existing': True}
+
+    __tablename__ = "books"
 
     book_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         primary_key=True,
         default=uuid.uuid4,
-        index=True,
     )
     title: Mapped[str] = mapped_column(
         String(500),
@@ -52,15 +51,8 @@ class Book(Base):
         nullable=False,
         index=True,
     )
-    isbn: Mapped[str | None] = mapped_column(
-        String(20),
-        nullable=True,
-        unique=True
-    )
-    description: Mapped[str | None] = mapped_column(
-        Text,
-        nullable=True
-    )
+    isbn: Mapped[str | None] = mapped_column(String(20), nullable=True, unique=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     extra: Mapped[dict | None] = mapped_column(
         JSON,
         nullable=True,
@@ -76,4 +68,4 @@ class Book(Base):
     )
 
     def __repr__(self) -> str:
-        return f'<Book(id={self.book_id}, title={self.title})>'
+        return f"<Book(id={self.book_id}, title={self.title})>"

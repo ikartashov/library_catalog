@@ -1,11 +1,12 @@
 from typing import Generic, TypeVar
 from pydantic import BaseModel, Field
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 
 class PaginationParams(BaseModel):
     """Параметры пагинации."""
+
     page: int = Field(1, ge=1, description="Номер страницы")
     page_size: int = Field(20, ge=1, le=100, description="Размер страницы")
 
@@ -22,6 +23,7 @@ class PaginationParams(BaseModel):
 
 class PaginatedResponse(BaseModel, Generic[T]):
     """Generic схема для пагинированных ответов."""
+
     items: list[T]
     total: int = Field(..., description="Всего элементов")
     page: int = Field(..., description="Текущая страница")
@@ -30,11 +32,11 @@ class PaginatedResponse(BaseModel, Generic[T]):
 
     @classmethod
     def create(
-            cls,
-            items: list[T],
-            total: int,
-            pagination: PaginationParams,
-    ):
+        cls,
+        items: list[T],
+        total: int,
+        pagination: PaginationParams,
+    ) -> "PaginatedResponse[T]":
         """Создать пагинированный ответ."""
         pages = (total + pagination.page_size - 1) // pagination.page_size
 
@@ -45,9 +47,3 @@ class PaginatedResponse(BaseModel, Generic[T]):
             page_size=pagination.page_size,
             pages=pages,
         )
-
-
-class HealthCheckResponse(BaseModel):
-    """Схема для health check."""
-    status: str = "healthy"
-    database: str = "connected"

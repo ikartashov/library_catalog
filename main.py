@@ -7,12 +7,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.library_catalog.core.config import settings
-from src.library_catalog.core.database import dispose_engine
-from src.library_catalog.core.exceptions import register_exception_handlers
-from src.library_catalog.core.logging_config import setup_logging
-from src.library_catalog.api.v1.routers import books, health
-
+from library_catalog.core.config import settings
+from library_catalog.core.database import dispose_engine
+from library_catalog.core.exceptions import register_exception_handlers
+from library_catalog.core.logging_config import setup_logging
+from library_catalog.api.v1.routers import books, health
+from library_catalog.api.dependencies import get_openlibrary_client
 
 # ========== LIFECYCLE EVENTS ==========
 
@@ -32,6 +32,8 @@ async def lifespan(app: FastAPI):
     yield
 
     # Shutdown
+    client = get_openlibrary_client()
+    await client.close()
     await dispose_engine()
     print("👋 Application stopped")
 

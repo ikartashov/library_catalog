@@ -9,11 +9,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from alembic import context
 
 # Импортировать config и Base
-from src.library_catalog.core.config import settings
-from src.library_catalog.core.database import Base
+from library_catalog.core.config import settings
+from library_catalog.core.database import Base
 
 # Импортировать все модели (ОБЯЗАТЕЛЬНО!)
-from src.library_catalog.data.models.book import Book  # noqa
+from library_catalog.data.models.book import Book  # noqa
 
 # this is the Alembic Config object
 config = context.config
