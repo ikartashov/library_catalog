@@ -4,19 +4,15 @@ venv/
 
 # Файлы с секретами
 .env
-.env.*
+.env.local
 !.env.example
 
-# Конфиги YAML с реальными данными
-*.yaml
-*.yml
+# Конфиги с реальными данными
+config/*.yaml
+config/*.yml
 !*.example.yaml
 !*.example.yml
 
-# Конфиги TOML с реальными данными
-*.toml
-!*.example.toml
-!pyproject.toml          # Исключение! Это не конфиг с секретами
 
 # Кэши Python
 __pycache__/
